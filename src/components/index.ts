@@ -5,3 +5,4 @@ export { default as ConfirmationModal } from "@/components/modals/shared-modals/
 export * from "@/components/ui/button.tsx";
 export * from "@/components/ui/dialog.tsx";
 export * from "@/components/ui/spinner.tsx";
+export * from "@/components/ui/slider";

@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This project is a browser-based PDF workspace focused first on merge, page ordering/rotation, and simple photo-to-PDF conversion.
+This project is a browser-based PDF workspace for merging, organizing, manually straightening/scaling/positioning page content, and photo-to-PDF conversion.
 
 ## Commands
 
@@ -17,6 +17,7 @@ bun run format       # Format project files
 bun run format:check # Check formatting without writing files
 bun run typecheck    # Check for ts errors
 bun run check        # Lint, typecheck and format check without mutating files
+bun test             # Test PDF content transforms and export
 ```
 
 ## Current Routes
@@ -27,6 +28,8 @@ bun run check        # Lint, typecheck and format check without mutating files
 - `/photo-to-pdf` — Public JPG-to-PDF workspace
 
 ## Important Patterns For Agents
+
+- Organize content adjustments use shared geometry in `src/utils/organize/pdf-content-utils.ts` for both SVG previews and PDF export. Keep the page size fixed when adjusting content. View zoom is separate from exported content scale.
 
 ## Tech Stack (current versions)
 

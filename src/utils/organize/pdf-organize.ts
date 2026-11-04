@@ -1,23 +1,37 @@
 import dayjs from "dayjs";
 import { degrees, PDFDocument } from "pdf-lib";
 import { downloadMergedPdf, isPdfFile } from "@/utils/merge/pdf-merge";
+import { normalizePdfPageRotation } from "@/utils/common/pdf-page-size";
 import {
-  addNormalizedPdfPage,
-  normalizePdfPageRotation,
-} from "@/utils/common/pdf-page-size";
+  addAdjustedPdfPage,
+  DEFAULT_PDF_CONTENT_ADJUSTMENT,
+  getPdfVisibleBounds,
+  hasPdfContentAdjustment,
+} from "@/utils/organize/pdf-content-utils";
 import type { PdfPageSize } from "@/types/common/common.type";
 import type {
   PdfOrganizeDocument,
   PdfOrganizePageItem,
 } from "@/types/organize/organize.types";
 
-function buildPdfOrganizePageItems(pageCount: number): PdfOrganizePageItem[] {
-  return Array.from({ length: pageCount }, (_, index) => ({
-    id: crypto.randomUUID(),
-    order: index + 1,
-    rotation: 0,
-    sourcePageIndex: index,
-  }));
+function buildPdfOrganizePageItems(
+  document: PDFDocument,
+): PdfOrganizePageItem[] {
+  return document.getPages().map((page, index) => {
+    const bounds = getPdfVisibleBounds(page);
+
+    return {
+      id: crypto.randomUUID(),
+      order: index + 1,
+      rotation: 0,
+      sourcePageIndex: index,
+      sourceWidth: bounds.right - bounds.left,
+      sourceHeight: bounds.top - bounds.bottom,
+      sourceRotation: normalizePdfPageRotation(page.getRotation().angle),
+      hasAnnotations: (page.node.Annots()?.size() ?? 0) > 0,
+      adjustment: { ...DEFAULT_PDF_CONTENT_ADJUSTMENT },
+    };
+  });
 }
 
 export function normalizePdfOrganizePages(items: PdfOrganizePageItem[]) {
@@ -43,7 +57,7 @@ export async function createPdfOrganizeDocument(file: File): Promise<{
       pageCount,
       previewUrl: URL.createObjectURL(file),
     },
-    pages: buildPdfOrganizePageItems(pageCount),
+    pages: buildPdfOrganizePageItems(pdfDocument),
   };
 }
 
@@ -104,12 +118,15 @@ export async function saveOrganizedPdf(
   const nextDocument = await PDFDocument.create();
 
   for (const pageItem of pages) {
-    if (pageSize !== "original") {
-      await addNormalizedPdfPage(
+    if (
+      pageSize !== "original" ||
+      hasPdfContentAdjustment(pageItem.adjustment)
+    ) {
+      await addAdjustedPdfPage(
         nextDocument,
         sourceDocument.getPage(pageItem.sourcePageIndex),
+        pageItem,
         pageSize,
-        pageItem.rotation,
       );
       continue;
     }

@@ -5,7 +5,9 @@ import type {
   OrganizeStatus,
   PdfOrganizeDocument,
   PdfOrganizePageItem,
+  PdfContentAdjustment,
 } from "@/types/organize/organize.types";
+import { constrainPdfContentAdjustment } from "@/utils/organize/pdf-content-utils";
 import {
   createPdfOrganizeDocument,
   downloadOrganizedPdf,
@@ -100,6 +102,16 @@ export function usePdfOrganizerWorkspace() {
     setPages((currentPages) => rotatePdfOrganizePage(currentPages, itemId));
   }
 
+  function adjustPage(itemId: string, adjustment: PdfContentAdjustment) {
+    setPages((currentPages) =>
+      currentPages.map((page) =>
+        page.id === itemId
+          ? { ...page, adjustment: constrainPdfContentAdjustment(adjustment) }
+          : page,
+      ),
+    );
+  }
+
   async function saveDocument() {
     if (!document || pages.length === 0) {
       return;
@@ -121,6 +133,7 @@ export function usePdfOrganizerWorkspace() {
 
   return {
     activeDragId,
+    adjustPage,
     canSave:
       document != null &&
       pages.length > 0 &&

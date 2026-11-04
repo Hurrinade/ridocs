@@ -1,24 +1,19 @@
 import { useSortable } from "@dnd-kit/react/sortable";
-import { RotateCw, Trash2 } from "lucide-react";
-import PdfPagePreview from "@/components/merge/PdfPagePreview";
+import { RotateCw, SlidersHorizontal, Trash2 } from "lucide-react";
+import PdfContentPreview from "@/components/organize/PdfContentPreview";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { PdfOrganizePageItem } from "@/types/organize/organize.types";
-
-type OrganizePageCardProps = {
-  file: string;
-  item: PdfOrganizePageItem;
-  isOverlay?: boolean;
-  onRemove?: (itemId: string) => void;
-  onRotate?: (itemId: string) => void;
-};
+import type { OrganizePageCardProps } from "@/types";
+import { hasPdfContentAdjustment } from "@/utils/organize/pdf-content-utils";
 
 function OrganizePageCardBody({
-  file,
   item,
+  pageSize,
   isOverlay = false,
+  disabled,
   onRemove,
   onRotate,
+  onAdjust,
 }: OrganizePageCardProps) {
   const pageLabel = item.sourcePageIndex + 1;
 
@@ -31,8 +26,9 @@ function OrganizePageCardBody({
       )}
     >
       {!isOverlay ? (
-        <div className="absolute top-3 right-3 z-10 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute top-2 right-2 z-10 flex gap-1">
           <Button
+            disabled={disabled}
             onClick={(event) => {
               event.stopPropagation();
               onRotate?.(item.id);
@@ -43,11 +39,13 @@ function OrganizePageCardBody({
             size="icon-xs"
             type="button"
             variant="ghost"
+            className="size-11 transition-none sm:size-8"
           >
             <RotateCw className="size-3.5" />
             <span className="sr-only">Rotate page {pageLabel}</span>
           </Button>
           <Button
+            disabled={disabled}
             onClick={(event) => {
               event.stopPropagation();
               onRemove?.(item.id);
@@ -58,6 +56,7 @@ function OrganizePageCardBody({
             size="icon-xs"
             type="button"
             variant="ghost"
+            className="size-11 transition-none sm:size-8"
           >
             <Trash2 className="size-3.5" />
             <span className="sr-only">Delete page {pageLabel}</span>
@@ -65,49 +64,72 @@ function OrganizePageCardBody({
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground">
-          Starting page {pageLabel}
+      <div className="flex min-h-16 items-center border-b border-border/60 px-3 pr-24">
+        <div className="text-xs font-medium text-muted-foreground">
+          Page {pageLabel}
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-between px-4 py-2 h-full">
-        <PdfPagePreview
-          file={file}
-          pageNumber={pageLabel}
-          pageWidth={130}
-          rotation={item.rotation}
-          className="h-[180px] w-[130px]"
-          title={`Page ${pageLabel}`}
-        />
+      <div className="flex h-48 items-center justify-center overflow-hidden px-4 py-2">
+        <div className="w-28">
+          <PdfContentPreview
+            item={item}
+            pageSize={pageSize}
+            renderWidth={180}
+          />
+        </div>
       </div>
+      {!isOverlay ? (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={disabled}
+          className="mx-2 mb-2 min-h-11 rounded-sm text-xs transition-none"
+          onPointerDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onAdjust?.(item.id);
+          }}
+          aria-label={`Adjust content on page ${item.order}`}
+        >
+          <SlidersHorizontal className="size-3.5" />
+          {hasPdfContentAdjustment(item.adjustment)
+            ? "Edit adjustments"
+            : "Adjust content"}
+        </Button>
+      ) : null}
     </div>
   );
 }
 
 export function OrganizePageCardOverlay({
-  file,
   item,
-}: Pick<OrganizePageCardProps, "file" | "item">) {
-  return <OrganizePageCardBody file={file} isOverlay item={item} />;
+  pageSize,
+}: Pick<OrganizePageCardProps, "item" | "pageSize">) {
+  return <OrganizePageCardBody isOverlay item={item} pageSize={pageSize} />;
 }
 
 export default function OrganizePageCard({
-  file,
   item,
+  pageSize,
+  disabled,
   onRemove,
   onRotate,
+  onAdjust,
 }: OrganizePageCardProps) {
   const { isDragSource, isDropTarget, ref } = useSortable({
     id: item.id,
     index: item.order - 1,
     group: "pdf-organize-pages",
+    disabled,
   });
 
   return (
     <div
       className={cn(
-        "h-full rounded-[1.6rem] w-[200px] h-[250px]",
+        "h-full min-w-0 rounded-[1.6rem]",
         isDragSource && "opacity-60",
         isDropTarget &&
           "ring-2 ring-foreground/30 ring-offset-2 ring-offset-background",
@@ -115,10 +137,12 @@ export default function OrganizePageCard({
       ref={ref}
     >
       <OrganizePageCardBody
-        file={file}
         item={item}
+        pageSize={pageSize}
+        disabled={disabled}
         onRemove={onRemove}
         onRotate={onRotate}
+        onAdjust={onAdjust}
       />
     </div>
   );

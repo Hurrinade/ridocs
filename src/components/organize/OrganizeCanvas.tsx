@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { RefreshCw, Save, Trash2 } from "lucide-react";
+import { Document } from "react-pdf";
 import {
   OrganizePageCardOverlay,
   default as OrganizePageCard,
@@ -12,10 +13,12 @@ import { formatFileSize } from "@/utils/merge/pdf-merge";
 import Dropzone from "@/components/common/Dropzone";
 import PdfPageSizeSelect from "@/components/common/PdfPageSizeSelect";
 import WorkspaceStat from "@/components/common/WorkspaceStat";
+import OrganizeContentEditor from "@/components/organize/OrganizeContentEditor";
 
 export default function OrganizeCanvas() {
   const {
     activeDragId,
+    adjustPage,
     canSave,
     clearDocument,
     document,
@@ -33,6 +36,7 @@ export default function OrganizeCanvas() {
   } = usePdfOrganizerWorkspace();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
+  const [editingPageId, setEditingPageId] = useState<string | null>(null);
 
   const activeItem = pages.find((item) => item.id === activeDragId) ?? null;
 
@@ -54,6 +58,26 @@ export default function OrganizeCanvas() {
     const nextFile = event.dataTransfer.files[0] ?? null;
 
     await loadFile(nextFile);
+  }
+
+  if (
+    document &&
+    editingPageId &&
+    pages.some((page) => page.id === editingPageId)
+  ) {
+    return (
+      <OrganizeContentEditor
+        document={document}
+        pages={pages}
+        selectedPageId={editingPageId}
+        pageSize={pageSize}
+        onSelectPage={setEditingPageId}
+        onChange={adjustPage}
+        onDone={() => {
+          setEditingPageId(null);
+        }}
+      />
+    );
   }
 
   return (
@@ -107,9 +131,8 @@ export default function OrganizeCanvas() {
                         {document.fileName}
                       </h1>
                       <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                        Drag cards to change the reading order, delete pages you
-                        do not want, and give every page the same size in the
-                        final export.
+                        Reorder, rotate, and straighten pages. Adjust content
+                        before saving your PDF.
                       </p>
                     </div>
 
@@ -184,43 +207,61 @@ export default function OrganizeCanvas() {
                 ) : null}
               </div>
 
-              {pages.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-6 lg:grid-cols-4 xl:grid-cols-5">
-                  {pages.map((item) => (
-                    <OrganizePageCard
-                      file={document.previewUrl}
-                      item={item}
-                      key={item.id}
-                      onRemove={removePage}
-                      onRotate={rotatePage}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-4 flex min-h-60 items-center justify-center rounded-[2rem] border border-dashed border-border/80 bg-card/70 px-6 text-center">
-                  <div className="max-w-md space-y-3">
-                    <p className="font-heading text-3xl leading-none tracking-[-0.03em] text-foreground">
-                      No pages left to export
-                    </p>
-                    <p className="text-sm leading-6 text-muted-foreground">
-                      Replace this PDF to start over, or keep this file open and
-                      restore pages by uploading it again.
-                    </p>
+              <Document
+                file={document.previewUrl}
+                loading={
+                  <p className="p-4 text-sm text-muted-foreground">
+                    Loading PDF...
+                  </p>
+                }
+                error={
+                  <p className="p-4 text-sm text-destructive" role="alert">
+                    PDF previews could not be loaded. You can still save or
+                    replace this PDF.
+                  </p>
+                }
+              >
+                {pages.length > 0 ? (
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3 py-4 sm:py-6">
+                    {pages.map((item) => (
+                      <OrganizePageCard
+                        item={item}
+                        key={item.id}
+                        pageSize={pageSize}
+                        disabled={
+                          status === "saving" || status === "loading-file"
+                        }
+                        onRemove={removePage}
+                        onRotate={rotatePage}
+                        onAdjust={setEditingPageId}
+                      />
+                    ))}
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="mt-4 flex min-h-60 items-center justify-center rounded-[2rem] border border-dashed border-border/80 bg-card/70 px-6 text-center">
+                    <div className="max-w-md space-y-3">
+                      <p className="font-heading text-3xl leading-none tracking-[-0.03em] text-foreground">
+                        No pages left to export
+                      </p>
+                      <p className="text-sm leading-6 text-muted-foreground">
+                        Replace this PDF to start over, or keep this file open
+                        and restore pages by uploading it again.
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <DragOverlay dropAnimation={null}>
+                  {activeItem ? (
+                    <div className="w-full max-w-76">
+                      <OrganizePageCardOverlay
+                        item={activeItem}
+                        pageSize={pageSize}
+                      />
+                    </div>
+                  ) : null}
+                </DragOverlay>
+              </Document>
             </div>
-
-            <DragOverlay dropAnimation={null}>
-              {activeItem ? (
-                <div className="w-full max-w-76">
-                  <OrganizePageCardOverlay
-                    file={document.previewUrl}
-                    item={activeItem}
-                  />
-                </div>
-              ) : null}
-            </DragOverlay>
           </DragDropProvider>
         )}
       </div>
