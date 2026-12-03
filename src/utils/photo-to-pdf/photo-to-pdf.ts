@@ -6,14 +6,11 @@ import type {
 } from "@/types/photo-to-pdf/photo-to-pdf.types";
 import { downloadMergedPdf } from "@/utils/merge/pdf-merge";
 import { getPdfPageSize } from "@/utils/common/pdf-page-size";
+import { getFileSignature } from "@/utils/common/file-queue-utils";
 
 const JPG_MIME_TYPE = "image/jpeg";
 const JPG_EXTENSIONS = [".jpg", ".jpeg"];
 const PDF_MIME_TYPE = "application/pdf";
-
-function getPhotoFileSignature(file: File) {
-  return `${file.name}:${file.size}:${file.lastModified}`;
-}
 
 function getPhotoToPdfBaseName(fileName: string) {
   return fileName.replace(/\.jpe?g$/i, "");
@@ -70,12 +67,6 @@ export function isJpgFile(file: File) {
   );
 }
 
-export function isDuplicatePhotoToPdfFile(items: PhotoToPdfItem[], file: File) {
-  const signature = getPhotoFileSignature(file);
-
-  return items.some((item) => getPhotoFileSignature(item.file) === signature);
-}
-
 export async function createPhotoToPdfItem(
   file: File,
   order: number,
@@ -84,7 +75,7 @@ export async function createPhotoToPdfItem(
   const { pdfFile, width, height } = await createSinglePagePdf(file, pageSize);
 
   return {
-    id: `${getPhotoFileSignature(file)}:${crypto.randomUUID()}`,
+    id: `${getFileSignature(file)}:${crypto.randomUUID()}`,
     file,
     pdfFile,
     fileName: file.name,
@@ -112,35 +103,6 @@ export async function regeneratePhotoToPdfItem(
     width,
     height,
   };
-}
-
-export function normalizePhotoToPdfItems(items: PhotoToPdfItem[]) {
-  return items.map((item, index) => ({
-    ...item,
-    order: index + 1,
-  }));
-}
-
-export function movePhotoToPdfItems(
-  items: PhotoToPdfItem[],
-  sourceIndex: number,
-  targetIndex: number,
-) {
-  if (
-    sourceIndex < 0 ||
-    targetIndex < 0 ||
-    sourceIndex >= items.length ||
-    targetIndex >= items.length ||
-    sourceIndex === targetIndex
-  ) {
-    return items;
-  }
-
-  const nextItems = [...items];
-  const [movedItem] = nextItems.splice(sourceIndex, 1);
-  nextItems.splice(targetIndex, 0, movedItem);
-
-  return normalizePhotoToPdfItems(nextItems);
 }
 
 export async function exportCombinedPhotoPdf(items: PhotoToPdfItem[]) {

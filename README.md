@@ -54,6 +54,7 @@ check mode.
 
 - `/`: redirect to `/merge`
 - `/merge`: public PDF merge workspace
+- `/merge-word`: public Word (.docx) merge workspace
 
 ## Adding New Pages
 

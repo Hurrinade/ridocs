@@ -13,12 +13,12 @@ export default function Root() {
           RiDocs
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-          Choose a PDF tool to get started.
+          Choose a tool to get started.
         </p>
       </header>
 
       <section
-        aria-label="Available PDF tools"
+        aria-label="Available tools"
         className="mt-8 flex gap-4 sm:mt-10 flex-wrap"
       >
         {pdfToolsNavItems.map((item) => {

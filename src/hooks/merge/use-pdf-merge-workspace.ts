@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { useReorderableDrag } from "@/hooks/use-reorderable-drag";
+import {
+  isDuplicateFile,
+  moveQueueItem,
+  normalizeQueueOrder,
+} from "@/utils/common/file-queue-utils";
 import type { PdfPageSize } from "@/types/common/common.type";
 import type { MergeStatus, PdfMergeItem } from "@/types/merge/merge.types";
 import {
   createPdfMergeItem,
   downloadMergedPdf,
-  isDuplicatePdfFile,
   isPdfFile,
   mergePdfFiles,
-  movePdfMergeItems,
-  normalizePdfMergeItems,
   revokePdfMergeItem,
 } from "@/utils/merge/pdf-merge";
 
@@ -28,7 +30,7 @@ export function usePdfMergeWorkspace() {
   } = useReorderableDrag({
     onReorder(sourceIndex, targetIndex) {
       setItems((currentItems) =>
-        movePdfMergeItems(currentItems, sourceIndex, targetIndex),
+        moveQueueItem(currentItems, sourceIndex, targetIndex),
       );
     },
   });
@@ -48,16 +50,12 @@ export function usePdfMergeWorkspace() {
         continue;
       }
 
-      const isDuplicate =
-        isDuplicatePdfFile(existingItems, file) ||
-        acceptedFiles.some(
-          (acceptedFile) =>
-            acceptedFile.name === file.name &&
-            acceptedFile.size === file.size &&
-            acceptedFile.lastModified === file.lastModified,
-        );
-
-      if (isDuplicate) {
+      if (
+        isDuplicateFile(
+          [...existingItems.map((item) => item.file), ...acceptedFiles],
+          file,
+        )
+      ) {
         continue;
       }
 
@@ -85,10 +83,7 @@ export function usePdfMergeWorkspace() {
       }
     }
 
-    const nextItems = normalizePdfMergeItems([
-      ...existingItems,
-      ...createdItems,
-    ]);
+    const nextItems = normalizeQueueOrder([...existingItems, ...createdItems]);
 
     setItems(nextItems);
     setStatus(nextItems.length > 0 ? "ready" : "idle");
@@ -103,7 +98,7 @@ export function usePdfMergeWorkspace() {
 
     revokePdfMergeItem(itemToRemove);
 
-    const nextItems = normalizePdfMergeItems(
+    const nextItems = normalizeQueueOrder(
       items.filter((item) => item.id !== itemId),
     );
 

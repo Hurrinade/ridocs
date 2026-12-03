@@ -1,4 +1,4 @@
-import { Archive, FileImage, FileStack, Rows3 } from "lucide-react";
+import { Archive, FileImage, FileStack, FileText, Rows3 } from "lucide-react";
 import type { PdfToolNavItem } from "@/types";
 
 export const pdfToolsNavItems: PdfToolNavItem[] = [
@@ -9,6 +9,14 @@ export const pdfToolsNavItems: PdfToolNavItem[] = [
     icon: FileStack,
     description:
       "Combine multiple PDF files into one document and arrange their order before exporting.",
+  },
+  {
+    key: "merge-word",
+    label: "Merge Word",
+    path: "/merge-word",
+    icon: FileText,
+    description:
+      "Combine multiple Word documents (.docx) into one file, keeping each document's pages, images, and lists.",
   },
   {
     key: "organize",

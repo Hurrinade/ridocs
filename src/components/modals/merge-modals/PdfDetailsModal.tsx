@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import PdfPagePreview from "@/components/merge/PdfPagePreview";
 import type { PdfDetailsModalPayload } from "@/types";
-import { formatFileSize } from "@/utils/merge/pdf-merge";
+import { formatFileSize } from "@/utils/common/file-queue-utils";
 
 type PdfDetailsModalProps = {
   open: boolean;

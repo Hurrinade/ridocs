@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { useReorderableDrag } from "@/hooks/use-reorderable-drag";
+import {
+  isDuplicateFile,
+  moveQueueItem,
+  normalizeQueueOrder,
+} from "@/utils/common/file-queue-utils";
 import type {
   PhotoToPdfItem,
   PhotoToPdfPageSize,
@@ -10,10 +15,7 @@ import {
   downloadCombinedPhotoPdf,
   downloadSeparatePhotoPdfs,
   exportCombinedPhotoPdf,
-  isDuplicatePhotoToPdfFile,
   isJpgFile,
-  movePhotoToPdfItems,
-  normalizePhotoToPdfItems,
   regeneratePhotoToPdfItem,
   revokePhotoToPdfItem,
 } from "@/utils/photo-to-pdf/photo-to-pdf";
@@ -33,7 +35,7 @@ export function usePhotoToPdfWorkspace() {
     useReorderableDrag({
       onReorder(sourceIndex, targetIndex) {
         setItems((currentItems) =>
-          movePhotoToPdfItems(currentItems, sourceIndex, targetIndex),
+          moveQueueItem(currentItems, sourceIndex, targetIndex),
         );
       },
     });
@@ -55,16 +57,12 @@ export function usePhotoToPdfWorkspace() {
         continue;
       }
 
-      const isDuplicate =
-        isDuplicatePhotoToPdfFile(existingItems, file) ||
-        acceptedFiles.some(
-          (acceptedFile) =>
-            acceptedFile.name === file.name &&
-            acceptedFile.size === file.size &&
-            acceptedFile.lastModified === file.lastModified,
-        );
-
-      if (isDuplicate) {
+      if (
+        isDuplicateFile(
+          [...existingItems.map((item) => item.file), ...acceptedFiles],
+          file,
+        )
+      ) {
         continue;
       }
 
@@ -101,10 +99,7 @@ export function usePhotoToPdfWorkspace() {
       return;
     }
 
-    const nextItems = normalizePhotoToPdfItems([
-      ...existingItems,
-      ...createdItems,
-    ]);
+    const nextItems = normalizeQueueOrder([...existingItems, ...createdItems]);
 
     setItems(nextItems);
     setStatus("ready");
@@ -132,7 +127,7 @@ export function usePhotoToPdfWorkspace() {
         revokePhotoToPdfItem(item);
       });
 
-      setItems(normalizePhotoToPdfItems(nextItems));
+      setItems(normalizeQueueOrder(nextItems));
       setPageSize(nextPageSize);
       setStatus("ready");
     } catch (error) {
@@ -151,7 +146,7 @@ export function usePhotoToPdfWorkspace() {
 
     revokePhotoToPdfItem(itemToRemove);
 
-    const nextItems = normalizePhotoToPdfItems(
+    const nextItems = normalizeQueueOrder(
       items.filter((item) => item.id !== itemId),
     );
 

@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { usePdfOrganizerWorkspace } from "@/hooks/organize/use-pdf-organizer-workspace";
-import { formatFileSize } from "@/utils/merge/pdf-merge";
+import { formatFileSize } from "@/utils/common/file-queue-utils";
 import Dropzone from "@/components/common/Dropzone";
 import PdfPageSizeSelect from "@/components/common/PdfPageSizeSelect";
 import WorkspaceStat from "@/components/common/WorkspaceStat";

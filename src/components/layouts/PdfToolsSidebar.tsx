@@ -33,7 +33,7 @@ export default function PdfToolsSidebar() {
           >
             RiDocs
           </p>
-          <p className="text-sm text-background/66">PDF tools</p>
+          <p className="text-sm text-background/66">Document tools</p>
         </div>
       </SidebarHeader>
 

@@ -4,7 +4,7 @@ alwaysApply: true
 
 ## Project overview
 
-This project is a browser-based PDF workspace for merging, organizing, manually straightening/scaling/positioning page content, and photo-to-PDF conversion.
+This project is a browser-based PDF workspace for merging, organizing, manually straightening/scaling/positioning page content, photo-to-PDF conversion, and merging Word (.docx) documents.
 
 ## Commands
 
@@ -19,7 +19,7 @@ bun run format       # Format project files
 bun run format:check # Check formatting without writing files
 bun run typecheck    # Check for ts errors
 bun run check        # Lint, typecheck and format check without mutating files
-bun test             # Test PDF content transforms and export
+bun test             # Test PDF content transforms, export and Word merge
 ```
 
 ## Current Routes
@@ -27,11 +27,13 @@ bun test             # Test PDF content transforms and export
 - `/` —
 - `/merge` — Public PDF merge workspace
 - `/organize` — Public PDF organize workspace
+- `/merge-word` — Public Word (.docx) merge workspace
 - `/photo-to-pdf` — Public JPG-to-PDF workspace
 
 ## Important Patterns For Agents
 
 - Organize content adjustments use shared geometry in `src/utils/organize/pdf-content-utils.ts` for both SVG previews and PDF export. Keep the page size fixed when adjusting content. View zoom is separate from exported content scale.
+- Word merge runs in the browser: `src/utils/merge-word/docx-package-utils.ts` handles the zip, XML parts, relationships and content types; `src/utils/merge-word/docx-merge-utils.ts` appends documents as new sections and remaps relationship, list, note, bookmark and drawing ids. The first document's styles, theme and settings win. `tests/docx-merge.test.ts` guards that merged files stay valid.
 
 ## Tech Stack (current versions)
 
