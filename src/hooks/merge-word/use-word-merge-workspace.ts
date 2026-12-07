@@ -13,10 +13,13 @@ import {
   createWordMergeItem,
   downloadMergedWord,
   isDocxFile,
+  isLegacyDocFile,
   mergeWordFiles,
 } from "@/utils/merge-word/word-merge-utils";
 
 const INVALID_FILE_MESSAGE = "Only Word .docx files are supported.";
+const LEGACY_DOC_MESSAGE =
+  "Old .doc files can't be merged. Open them in Word, Google Docs or LibreOffice, save as .docx, then add them here.";
 const LOAD_ERROR_MESSAGE = "Some files could not be read as Word documents.";
 const MERGE_ERROR_MESSAGE = "The Word documents could not be merged.";
 
@@ -45,9 +48,11 @@ export function useWordMergeWorkspace() {
     const existingItems = items;
     const acceptedFiles: File[] = [];
     let hasInvalidFiles = false;
+    let hasLegacyDocFiles = false;
 
     for (const file of incomingFiles) {
       if (!isDocxFile(file)) {
+        hasLegacyDocFiles ||= isLegacyDocFile(file);
         hasInvalidFiles = true;
         continue;
       }
@@ -62,7 +67,13 @@ export function useWordMergeWorkspace() {
       }
     }
 
-    setMessage(hasInvalidFiles ? INVALID_FILE_MESSAGE : null);
+    setMessage(
+      hasLegacyDocFiles
+        ? LEGACY_DOC_MESSAGE
+        : hasInvalidFiles
+          ? INVALID_FILE_MESSAGE
+          : null,
+    );
 
     if (acceptedFiles.length === 0) {
       setStatus(existingItems.length > 0 ? "ready" : "idle");

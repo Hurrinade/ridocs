@@ -57,7 +57,7 @@ export default function WordMergeCanvas() {
   return (
     <div className="relative min-h-svh overflow-hidden">
       <input
-        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
         className="sr-only"
         multiple
         onChange={(event) => void handleInputChange(event)}
