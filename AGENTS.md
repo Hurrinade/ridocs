@@ -40,18 +40,18 @@ bun test             # Test PDF content transforms, export and Word merge
 | Framework        | React                | 19      |
 | Language         | TypeScript           | 7       |
 | Bundler          | Vite                 | 8       |
-| Routing          | React Router         | 7       |
+| Routing          | React Router         | 8       |
 | Styling          | Tailwind CSS         | 4       |
 | UI Components    | shadcn (radix-nova)  | 4       |
-| Icons            | Lucide React         | 1.8     |
+| Icons            | Lucide React         | 1.94    |
 | State Management | Zustand              | 5       |
 | Data Fetching    | TanStack React Query | 5       |
 | Date Handling    | dayjs                | 1.11    |
 | PDF Merge        | pdf-lib              | 1.17    |
-| PDF Preview      | react-pdf            | 10      |
-| Drag and Drop    | @dnd-kit/react       | 0.4     |
+| PDF Preview      | react-pdf            | 11      |
+| Drag and Drop    | @dnd-kit/react       | 0.5     |
 | Linting          | Oxlint               | 1       |
-| Formatting       | Oxfmt                | 0.73    |
+| Formatting       | Oxfmt                | 0.83    |
 
 ## Component architecture pattern
 

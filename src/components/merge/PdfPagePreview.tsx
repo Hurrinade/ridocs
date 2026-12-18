@@ -50,6 +50,7 @@ export default function PdfPagePreview({
     >
       <Document
         file={file}
+        suspense={false}
         className="flex h-full w-full items-center justify-center"
         loading={<Skeleton className="h-56 w-full rounded-[1rem]" />}
         onLoadError={() => {

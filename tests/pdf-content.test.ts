@@ -59,7 +59,7 @@ describe("PDF content adjustments", () => {
         expect(text.transform[0]).toBeCloseTo(-1.562834, 3);
         expect(text.transform[1]).toBeCloseTo(-8.86327, 3);
       } finally {
-        await parsed.destroy();
+        await parsed.loadingTask.destroy();
       }
     } finally {
       URL.revokeObjectURL(workspace.document.previewUrl);
@@ -148,7 +148,7 @@ describe("PDF content adjustments", () => {
               .join(" "),
           ).toContain("Searchable scan text");
         } finally {
-          await parsed.destroy();
+          await parsed.loadingTask.destroy();
         }
       }
     } finally {

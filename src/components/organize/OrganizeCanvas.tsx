@@ -209,6 +209,7 @@ export default function OrganizeCanvas() {
 
               <Document
                 file={document.previewUrl}
+                suspense={false}
                 loading={
                   <p className="p-4 text-sm text-muted-foreground">
                     Loading PDF...

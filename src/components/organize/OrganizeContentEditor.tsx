@@ -109,6 +109,7 @@ export default function OrganizeContentEditor({
       </header>
       <Document
         file={document.previewUrl}
+        suspense={false}
         loading={
           <p className="p-4 text-sm text-muted-foreground">Loading PDF...</p>
         }
